@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Task &amp; Deadline Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="menu-btn"
+          class="menu-btn"
+          aria-label="Open menu"
+        >
+          ☰
+        </button>
+        <h1 class="topbar-title">Task Manager</h1>
+      </div>
+      <span id="today-pill" class="today-pill"></span>
+    </div>
+  </header>
+
+  <!-- Side Menu Backdrop & Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="side-drawer" class="drawer" aria-label="Side Menu">
+    <div class="drawer-header">
+      <h2>Menu</h2>
+      <button
+        type="button"
+        id="close-drawer-btn"
+        class="close-btn"
+        aria-label="Close menu"
+      >
+        ✕
+      </button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button type="button" class="nav-item" data-view="create">
+        <span>＋ Create Task</span>
+      </button>
+      <button type="button" class="nav-item active" data-view="pending">
+        <span>Pending Tasks</span>
+        <span id="nav-pending-count" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="completed">
+        <span>Completed Tasks</span>
+        <span id="nav-completed-count" class="nav-badge">0</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="app">
+    <!-- Overview Summary Cards (shown on open) -->
+    <section class="summary-grid" aria-label="Task summary">
+      <button type="button" class="summary-card pending" data-jump="pending">
+        <span class="summary-label">Pending Tasks</span>
+        <span id="summary-pending" class="summary-value">0</span>
+      </button>
+      <button type="button" class="summary-card completed" data-jump="completed">
+        <span class="summary-label">Completed Tasks</span>
+        <span id="summary-completed" class="summary-value">0</span>
+      </button>
+    </section>
+
+    <!-- View 1: Create / Edit Task -->
+    <section id="view-create" class="card view hidden">
+      <h2 id="form-heading" class="view-title">Create Task</h2>
+      <form id="task-form" class="form">
+        <label class="field">
+          <span>Task Title *</span>
+          <input
+            type="text"
+            id="title-input"
+            placeholder="e.g., Submit Science Project"
+            required
+            maxlength="100"
+          />
+        </label>
+
+        <label class="field">
+          <span>Task Details / Notes</span>
+          <textarea
+            id="notes-input"
+            rows="3"
+            placeholder="Add extra instructions, links, or reminders..."
+            maxlength="400"
+          ></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>Category (Optional)</span>
+            <input
+              type="text"
+              id="category-input"
+              placeholder="e.g., Study, Work, Home"
+              maxlength="40"
+            />
+          </label>
+
+          <label class="field">
+            <span>Deadline Date *</span>
+            <input type="date" id="deadline-input" required />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn primary">
+            Create Task
+          </button>
+          <button type="button" id="cancel-form-btn" class="btn secondary">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- View 2: Pending Tasks (sorted by deadline) -->
+    <section id="view-pending" class="view">
+      <div class="section-header">
+        <h2 class="view-title">Pending Tasks</h2>
+        <span class="section-hint">Sorted by deadline</span>
+      </div>
+      <ul id="pending-list" class="task-list"></ul>
+      <p id="pending-empty" class="empty-state hidden">
+        No pending tasks. Open the menu (☰) and select "Create Task" to add one.
+      </p>
+    </section>
+
+    <!-- View 3: Completed Tasks -->
+    <section id="view-completed" class="view hidden">
+      <div class="section-header">
+        <h2 class="view-title">Completed Tasks</h2>
+      </div>
+      <ul id="completed-list" class="task-list"></ul>
+      <p id="completed-empty" class="empty-state hidden">
+        No completed tasks yet.
+      </p>
+    </section>
+  </main>
+
+  <!-- View Task Info Modal -->
+  <div id="info-backdrop" class="backdrop hidden"></div>
+  <div
+    id="info-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="info-title"
+  >
+    <div class="modal-header">
+      <h2 id="info-title">Task Info</h2>
+      <button
+        type="button"
+        id="close-info-btn"
+        class="close-btn"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="info-row">
+        <span class="info-label">Title</span>
+        <p id="info-task-title" class="info-value strong"></p>
+      </div>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Deadline</span>
+          <p id="info-task-deadline" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <p id="info-task-status" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Category</span>
+          <p id="info-task-category" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Created On</span>
+          <p id="info-task-created" class="info-value"></p>
+          <div id="info-completed-wrap" class="info-subrow">
+            <span class="info-label">Completed On</span>
+            <p id="info-task-completed" class="info-value"></p>
+          </div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Details / Notes</span>
+        <p id="info-task-notes" class="info-value"></p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="info-edit-btn" class="btn primary">
+        Edit Task
+      </button>
+      <button type="button" id="info-delete-btn" class="btn danger">
+        Delete
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
