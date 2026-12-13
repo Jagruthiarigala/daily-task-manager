@@ -29,13 +29,13 @@ Open the live app here: **[https://jagruthiarigala.github.io/daily-task-manager/
 
 ```text
 Daily_Task_Manager/
-├── index.html      # App layout, side drawer, and Task Info modal
-├── style.css       # Mobile-first responsive styling
-├── app.js          # Task CRUD, deadline sorting, and localStorage
-├── manifest.json   # PWA metadata and app icons
-├── sw.js           # Service worker for offline caching
-├── icon-192.png    # 192x192 app icon
-└── icon-512.png    # 512x512 app icon
+├── index.html     
+├── style.css     
+├── app.js          
+├── manifest.json   
+├── sw.js           
+├── icon-192.png   
+└── icon-512.png   
 ```
 
 ---
